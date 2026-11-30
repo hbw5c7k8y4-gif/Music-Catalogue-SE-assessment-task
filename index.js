@@ -9,19 +9,48 @@
 const sqlite3 = require("sqlite3").verbose();
 const db = new sqlite3.Database("database/data_source.db");
 
-const fs = require("fs");
-
+let myString = "[\n";
 db.all("SELECT * FROM Music", function (err, rows) {
-  if (err) {
-    console.log(err.message);
-    return;
-  }
+  let myCounter = 0;
+  rows.forEach(function (row) {
+    // console.log(row.extID + ": " + row.name + ": " + row.hyperlink + ": " + row.about + ": " + row.image + ": " + row.language);
+    myString =
+      myString +
+      '{\n"songID":' +
+      row.songID +
+      ',\n"name":"' +
+      row.name +
+      '",\n"album":"' +
+      row.album +
+      '",\n"artist":"' +
+      row.artist +
+      '",\n"genre":"' +
+      row.genre +
+      '",\n"length":"' +
+      row.length +
+      '",\n"release":"' +
+      row.release +
+      '",\n"about":"' +
+      row.about +
+      '",\n"rating":' +
+      row.rating +
+      '",\n"image":"' +
+      row.image;
+    myCounter++;
+    if (myCounter == rows.length) {
+      myString = myString + '"\n}\n';
+    } else {
+      myString = myString + '"\n},\n';
+    }
+  });
 
-  const jsonData = JSON.stringify(rows, null, 2);
-
-  fs.writeFileSync("public/frontEndData.json", jsonData);
-
-  console.log("Catalogue JSON updated");
+  // console.log(myString);
+  var fs = require("fs");
+  fs.writeFile("public/frontEndData.json", myString + "]", function (err) {
+    if (err) {
+      console.log(err);
+    }
+  });
 });
 
 const express = require("express");
@@ -50,15 +79,15 @@ app.post("/add.html", function (req, res) {
             req.body.name +
             " we have added your email " +
             req.body.email +
-            " to our distribution list.",
+            " to our distribution list."
         );
-      },
+      }
     );
   });
 });
 
 app.listen(5000, () =>
   console.log(
-    "Server is running on Port 3000, visit http://localhost:3000/ or http://127.0.0.1:3000 to access your website",
-  ),
+    "Server is running on Port 5000, visit http://localhost:5000/ or http://127.0.0.1:5000 to access your website"
+  )
 );
